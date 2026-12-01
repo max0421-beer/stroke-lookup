@@ -2,6 +2,7 @@ import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
+  base: '/stroke-lookup/',
   server: {
     port: 4317,
     host: '127.0.0.1',
@@ -23,7 +24,7 @@ export default defineConfig({
         background_color: '#0f1419',
         display: 'standalone',
         orientation: 'portrait',
-        start_url: '/',
+        start_url: '/stroke-lookup/',
         icons: [
           {
             src: 'pwa-192.png',
@@ -40,10 +41,11 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,svg,png,woff2}'],
-        navigateFallback: 'index.html',
+        navigateFallback: '/stroke-lookup/index.html',
+        navigateFallbackDenylist: [/^\/stroke-lookup\/data\//],
         runtimeCaching: [
           {
-            urlPattern: /\/data\/.*\.json$/i,
+            urlPattern: /\/stroke-lookup\/data\/.*\.json$/i,
             handler: 'CacheFirst',
             options: {
               cacheName: 'stroke-data',
