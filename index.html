@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#0f1419" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="筆劃查詢" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>筆劃輸入查詢</title>
+  </head>
+  <body>
+    <div id="app">
+      <header class="app-header">
+        <h1>筆劃輸入查詢</h1>
+        <p class="subtitle">
+          查 iPhone 筆畫鍵盤與 Gboard 筆畫鍵序
+          <span class="hint-en">Stroke input for iPhone &amp; Gboard</span>
+        </p>
+        <div class="header-actions">
+          <button type="button" id="theme-toggle" class="btn btn-ghost" aria-label="切換深色模式">
+            🌙
+          </button>
+          <button type="button" id="about-btn" class="btn btn-ghost">關於</button>
+        </div>
+      </header>
+
+      <main>
+        <section class="search-panel">
+          <label for="query-input" class="input-label">輸入中文（可貼整句）</label>
+          <textarea
+            id="query-input"
+            class="query-input"
+            rows="2"
+            inputmode="text"
+            autocomplete="off"
+            placeholder="例：我愛中國"
+          ></textarea>
+          <div class="platform-toggle" role="group" aria-label="鍵盤樣式">
+            <button type="button" class="platform-btn platform-btn--active" data-platform="iphone">
+              iPhone 筆畫
+            </button>
+            <button type="button" class="platform-btn" data-platform="gboard">
+              Gboard 筆畫
+            </button>
+          </div>
+          <p id="status-msg" class="status-msg" hidden></p>
+        </section>
+
+        <section id="results" class="results" aria-live="polite"></section>
+
+        <section class="recent-section">
+          <h2>最近查詢 <span class="hint-en">Recent</span></h2>
+          <ul id="recent-list" class="recent-list"></ul>
+        </section>
+      </main>
+
+      <dialog id="about-dialog" class="about-dialog">
+        <form method="dialog">
+          <h2>關於</h2>
+          <p>
+            本應用將 Rime「rime-stroke」筆畫碼（h/s/p/n/z）轉為常見五筆畫數字碼 1–5，並以鍵盤按鍵樣式顯示。
+          </p>
+          <ul class="about-list">
+            <li><strong>資料來源</strong>：<a href="https://github.com/rime/rime-stroke" target="_blank" rel="noopener">rime-stroke</a>（stroke.dict.yaml）</li>
+            <li><strong>授權</strong>：Rime 方案及字典之授權條款請見上游 repo；筆畫主碼表源自 CNS11643 全字庫（見 rime-stroke 註記）。</li>
+            <li><strong>iPhone</strong>：一丨丿丶ㄥ ＋ 通配 *</li>
+            <li><strong>Gboard</strong>：一丨丿丶乛 ＋ 通配（與 Wikipedia／Google 說明一致；折筆符號為乛 而非 ㄥ）</li>
+            <li><strong>數字</strong>：1 橫、2 豎、3 撇、4 點、5 折</li>
+          </ul>
+          <p class="about-limit">
+            限制：同一字若字典有多條碼會全部顯示，但不保證與各地教材筆順 100% 一致；罕用字可能缺資料。
+          </p>
+          <button value="close" class="btn btn-primary">關閉</button>
+        </form>
+      </dialog>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
