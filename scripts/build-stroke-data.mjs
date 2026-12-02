@@ -3,7 +3,8 @@
  * Download rime-stroke stroke.dict.yaml and emit chunked JSON for offline lookup.
  * Codes: h=1 橫, s=2 豎, p=3 撇, n=4 點/捺, z=5 折
  */
-import { writeFileSync, mkdirSync, readFileSync } from 'node:fs';
+import { writeFileSync, mkdirSync } from 'node:fs';
+import { writeMenCharList } from './build-men-radical-set.mjs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -117,6 +118,7 @@ function main() {
       ),
     );
     console.log(`Wrote ${chunks.size} chunks (~${(totalBytes / 1e6).toFixed(1)} MB raw JSON)`);
+    await writeMenCharList(map);
   })();
 }
 

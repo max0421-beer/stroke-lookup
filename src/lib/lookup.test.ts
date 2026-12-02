@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
+import { setMenCharsSync } from './men-chars';
 import {
   formatNumericCode,
   parseRimeStrokeCode,
@@ -9,6 +10,12 @@ import {
 import { lookupFromMaps, isCjkChar } from './lookup';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+
+beforeAll(() => {
+  const menPath = resolve(process.cwd(), 'public/data/men-keyboard-chars.json');
+  const men = JSON.parse(readFileSync(menPath, 'utf8')) as { chars: string[] };
+  setMenCharsSync(men.chars);
+});
 
 function loadChar(char: string): Map<string, Record<string, number[][]>> {
   const cp = char.codePointAt(0)!;
@@ -87,12 +94,25 @@ describe('rime-stroke bundled lookups', () => {
     expect(v!.length).toBeGreaterThanOrEqual(2);
   });
 
-  it('聞 iPhone key glyphs match current iOS keyboard', async () => {
+  it('門 uses keyboard 門部 order 51122511', async () => {
+    const v = await lookupFromMaps('門', loadChar('門'));
+    expect(formatNumericCode(v![0].nums)).toBe('51122511');
+    expect(numsToKeyGlyphs(v![0].nums, IPHONE_KEY_GLYPH)).toBe('乛一一丨丨乛一一');
+    if (v!.length > 1) {
+      expect(formatNumericCode(v![1].nums)).toBe('25112511');
+    }
+  });
+
+  it('聞 iPhone key glyphs match stroke keyboard 門部 order', async () => {
     const v = await lookupFromMaps('聞', loadChar('聞'));
-    expect(v?.[0].nums).toEqual([2, 5, 1, 1, 2, 5, 1, 1, 1, 2, 2, 1, 1, 1]);
+    expect(v?.[0].nums).toEqual([5, 1, 1, 2, 2, 5, 1, 1, 1, 2, 2, 1, 1, 1]);
+    expect(formatNumericCode(v![0].nums)).toBe('51122511122111');
     expect(numsToKeyGlyphs(v![0].nums, IPHONE_KEY_GLYPH)).toBe(
-      '丨乛一一丨乛一一一丨丨一一一',
+      '乛一一丨丨乛一一一丨丨一一一',
     );
+    if (v!.length > 1) {
+      expect(formatNumericCode(v![1].nums)).toBe('25112511122111');
+    }
   });
 });
 

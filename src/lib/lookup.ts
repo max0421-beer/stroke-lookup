@@ -1,4 +1,6 @@
 import type { StrokeVariant } from './stroke';
+import { applyMenKeyboardVariants } from './men-gate';
+import { loadMenChars } from './men-chars';
 
 const CHUNK_SIZE = 0x800;
 const BASE = import.meta.env.BASE_URL;
@@ -61,11 +63,19 @@ async function loadChunk(key: string): Promise<ChunkData> {
 }
 
 /** Variant labels when multiple sequences exist (heuristic). */
-function labelVariants(_char: string, variants: number[][]): StrokeVariant[] {
+function labelVariants(
+  _char: string,
+  variants: number[][],
+  opts?: { preserveOrder?: boolean },
+): StrokeVariant[] {
   if (variants.length === 1) {
     return [{ nums: variants[0] }];
   }
-  const sorted = [...variants].sort((a, b) => a.length - b.length || a.join().localeCompare(b.join()));
+  const sorted = opts?.preserveOrder
+    ? variants
+    : [...variants].sort(
+        (a, b) => a.length - b.length || a.join().localeCompare(b.join()),
+      );
   return sorted.map((nums, i) => ({
     nums,
     label:
@@ -77,6 +87,17 @@ function labelVariants(_char: string, variants: number[][]): StrokeVariant[] {
   }));
 }
 
+async function variantsForChar(
+  char: string,
+  raw: number[][],
+): Promise<StrokeVariant[]> {
+  const menChars = await loadMenChars();
+  const variants = applyMenKeyboardVariants(char, raw, menChars);
+  return labelVariants(char, variants, {
+    preserveOrder: menChars.has(char),
+  });
+}
+
 export async function lookupCharacter(char: string): Promise<StrokeVariant[] | null> {
   const cp = char.codePointAt(0);
   if (cp === undefined) return null;
@@ -84,7 +105,7 @@ export async function lookupCharacter(char: string): Promise<StrokeVariant[] | n
   const chunk = await loadChunk(key);
   const variants = chunk[char];
   if (!variants?.length) return null;
-  return labelVariants(char, variants);
+  return variantsForChar(char, variants);
 }
 
 export async function lookupText(text: string): Promise<
@@ -127,5 +148,7 @@ export async function lookupFromMaps(
   const chunk = chunks.get(key);
   const variants = chunk?.[char];
   if (!variants?.length) return null;
-  return labelVariants(char, variants);
+  const menChars = await loadMenChars();
+  const adjusted = applyMenKeyboardVariants(char, variants, menChars);
+  return labelVariants(char, adjusted, { preserveOrder: menChars.has(char) });
 }
