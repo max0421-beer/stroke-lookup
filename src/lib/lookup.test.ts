@@ -3,6 +3,8 @@ import {
   formatNumericCode,
   parseRimeStrokeCode,
   numsToRimeLetters,
+  IPHONE_KEY_GLYPH,
+  GBOARD_KEY_GLYPH,
 } from './stroke';
 import { lookupFromMaps, isCjkChar } from './lookup';
 import { readFileSync } from 'node:fs';
@@ -19,6 +21,17 @@ function loadChar(char: string): Map<string, Record<string, number[][]>> {
   m.set(key, chunk);
   return m;
 }
+
+function numsToKeyGlyphs(nums: number[], map: Record<number, string>): string {
+  return nums.map((n) => map[n]).join('');
+}
+
+describe('keyboard glyphs', () => {
+  it('uses 乛 for stroke 5 on iPhone and Gboard', () => {
+    expect(IPHONE_KEY_GLYPH[5]).toBe('乛');
+    expect(GBOARD_KEY_GLYPH[5]).toBe('乛');
+  });
+});
 
 describe('stroke code parsing', () => {
   it('maps rime letters to 1–5', () => {
@@ -72,6 +85,14 @@ describe('rime-stroke bundled lookups', () => {
   it('必 may have multiple variants', async () => {
     const v = await lookupFromMaps('必', loadChar('必'));
     expect(v!.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it('聞 iPhone key glyphs match current iOS keyboard', async () => {
+    const v = await lookupFromMaps('聞', loadChar('聞'));
+    expect(v?.[0].nums).toEqual([2, 5, 1, 1, 2, 5, 1, 1, 1, 2, 2, 1, 1, 1]);
+    expect(numsToKeyGlyphs(v![0].nums, IPHONE_KEY_GLYPH)).toBe(
+      '丨乛一一丨乛一一一丨丨一一一',
+    );
   });
 });
 

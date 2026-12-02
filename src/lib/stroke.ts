@@ -23,13 +23,13 @@ export const STROKE_NAMES_EN: Record<number, string> = {
   5: 'Z',
 };
 
-/** iPhone 筆畫鍵盤 glyphs (Traditional UI). */
+/** iPhone 筆畫鍵盤 glyphs (current iOS Traditional stroke keyboard). */
 export const IPHONE_KEY_GLYPH: Record<number, string> = {
   1: '一',
   2: '丨',
   3: '丿',
   4: '丶',
-  5: 'ㄥ',
+  5: '乛',
 };
 
 /** Gboard 筆畫鍵盤 glyphs (documented layout). */

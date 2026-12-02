@@ -40,6 +40,7 @@ export default defineConfig({
         ],
       },
       workbox: {
+        cacheId: 'stroke-lookup-pwa-v2',
         globPatterns: ['**/*.{js,css,html,ico,svg,png,woff2}'],
         navigateFallback: '/stroke-lookup/index.html',
         navigateFallbackDenylist: [/^\/stroke-lookup\/data\//],
@@ -48,7 +49,7 @@ export default defineConfig({
             urlPattern: /\/stroke-lookup\/data\/.*\.json$/i,
             handler: 'CacheFirst',
             options: {
-              cacheName: 'stroke-data',
+              cacheName: 'stroke-data-v2',
               expiration: {
                 maxEntries: 80,
                 maxAgeSeconds: 60 * 60 * 24 * 365,
